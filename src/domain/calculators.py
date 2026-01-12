@@ -3,7 +3,9 @@ import pandas as pd
 import numpy as np
 from typing import Dict, List
 
-from ..config.column_definitions import StandardColumns
+from ..config.config import ColumnDefinitions
+
+StandardColumns = ColumnDefinitions.StandardColumns
 
 
 class FlowRateCalculator:

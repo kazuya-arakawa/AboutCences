@@ -2,7 +2,9 @@
 import pandas as pd
 import numpy as np
 from typing import List, Tuple, Any
-from ..config.column_definitions import ExcelReadSettings
+from ..config.config import InfrastructureSettings
+
+ExcelReadSettings = InfrastructureSettings.ExcelReadSettings
 
 
 class ExcelReader:

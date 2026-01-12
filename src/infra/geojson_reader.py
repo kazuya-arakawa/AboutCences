@@ -1,7 +1,9 @@
 """GeoJSONファイル読み込み処理のインフラストラクチャ層"""
 import geopandas as gpd
 from typing import Optional, Tuple
-from ..config.column_definitions import SourceColumns
+from ..config.config import ColumnDefinitions
+
+SourceColumns = ColumnDefinitions.SourceColumns
 
 
 class GeoJsonReader:

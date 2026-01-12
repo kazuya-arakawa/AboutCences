@@ -1,0 +1,47 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "KEY_CODE": "13101001001",
+        "HubDist": 400
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.7671,
+          35.6812
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "KEY_CODE": "13101001002",
+        "HubDist": 700
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.7681,
+          35.6822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "KEY_CODE": "13102001001",
+        "HubDist": 500
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.7691,
+          35.6832
+        ]
+      }
+    }
+  ]
+}

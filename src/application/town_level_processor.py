@@ -4,8 +4,15 @@ import numpy as np
 import os
 from typing import Dict, Optional
 
-from ..config.settings import BASE_DIR, BASE_DIR_NKDX, DEFAULT_THRESHOLD_DIST, DEFAULT_REDISTRIBUTION_RATE, DEFAULT_WEIGHTS
-from ..config.column_definitions import SourceColumns
+from ..config.config import ApplicationSettings, ColumnDefinitions
+
+# 後方互換性のためのエイリアス
+BASE_DIR = ApplicationSettings.BASE_DIR
+BASE_DIR_NKDX = ApplicationSettings.BASE_DIR_NKDX
+DEFAULT_THRESHOLD_DIST = ApplicationSettings.DEFAULT_THRESHOLD_DIST
+DEFAULT_REDISTRIBUTION_RATE = ApplicationSettings.DEFAULT_REDISTRIBUTION_RATE
+DEFAULT_WEIGHTS = ApplicationSettings.DEFAULT_WEIGHTS
+SourceColumns = ColumnDefinitions.SourceColumns
 from ..infra.csv_reader import CsvReader
 from ..infra.geojson_reader import GeoJsonReader
 from ..infra.file_writer import FileWriter
@@ -190,6 +197,6 @@ class TownLevelProcessor:
         output_path = os.path.join(paths['output_dir'], f'{area}_合成分配率_町丁目将来流入人口.csv')
         os.makedirs(paths['output_dir'], exist_ok=True)
         self.file_writer.write_csv(df_final[output_cols], output_path)
-        print("✅ すべての処理が完了し、結果を保存しました。")
+        print("[OK] すべての処理が完了し、結果を保存しました。")
 
         return df_final[output_cols]

@@ -1,0 +1,18 @@
+﻿ダミーデータを作成します...
+出力先: test_data
+[OK] 作成完了: test_data\jyutaku_jyuyo\data\population_data\全国_市町村_2020国勢調査転入出数.xlsx
+[OK] 作成完了: test_data\jyutaku_jyuyo\data\population_data\全国_市町村_将来人口予測.xlsx
+[OK] 作成完了: test_data\jyutaku_jyuyo\data\population_data\東京都\東京都_町丁目_2020国勢調査人口.csv
+[OK] 作成完了: test_data\nkdx\task2_labor_pred\data\将来人口推計_小地域\東京都\町丁目\人口・世帯予測結果_東京都千代田区.csv
+python : Traceback (most recent call last):
+発生場所 C:\Users\kazuy\AppData\Local\Temp\ps-script-ad9ff80a-e823-4129-864b-38fb9aa64b45.ps1:93 文字:65
++ ... d_prediction\AboutCences; python -u create_dummy_data.py 2>&1 | Out-F ...
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "create_dummy_data.py", line 264, in <module>
+    create_geojson_files("東京都")
+  File "create_dummy_data.py", line 205, in create_geojson_files
+    print(f"\u2705 作成完了: {main_path}")
+UnicodeEncodeError: 'cp932' codec can't encode character '\u2705' in position 0: illegal multibyte sequence

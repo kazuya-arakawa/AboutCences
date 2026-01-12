@@ -2,7 +2,10 @@
 import pandas as pd
 import numpy as np
 from typing import List
-from ..config.column_definitions import SourceColumns, TownKeySettings
+from ..config.config import ColumnDefinitions, InfrastructureSettings
+
+SourceColumns = ColumnDefinitions.SourceColumns
+TownKeySettings = InfrastructureSettings.TownKeySettings
 
 
 class DataCleaner:

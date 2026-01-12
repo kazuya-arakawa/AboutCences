@@ -1,7 +1,11 @@
 """メインエントリーポイント"""
 from src.application.city_level_processor import CityLevelProcessor
 from src.application.town_level_processor import TownLevelProcessor
-from src.config.settings import TARGET_PREFECTURES, DEFAULT_THRESHOLD_DIST, BASE_DIR, BASE_DIR_NKDX
+from src.config.config import ApplicationSettings
+TARGET_PREFECTURES = ApplicationSettings.TARGET_PREFECTURES
+DEFAULT_THRESHOLD_DIST = ApplicationSettings.DEFAULT_THRESHOLD_DIST
+BASE_DIR = ApplicationSettings.BASE_DIR
+BASE_DIR_NKDX = ApplicationSettings.BASE_DIR_NKDX
 
 
 def main():

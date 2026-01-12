@@ -5,14 +5,15 @@
 """
 import pandas as pd
 from typing import Dict, List, Optional
-from ..config.column_definitions import (
-    StandardColumns,
-    CENSUS_COLUMN_MAPPING,
-    REQUIRED_CENSUS_COLUMNS,
-    REQUIRED_FUTURE_POPULATION_COLUMNS,
-    FilterConditions,
-    SourceColumns,
-)
+from ..config.config import ColumnDefinitions
+
+# 後方互換性のためのエイリアス
+StandardColumns = ColumnDefinitions.StandardColumns
+CENSUS_COLUMN_MAPPING = ColumnDefinitions.CENSUS_COLUMN_MAPPING
+REQUIRED_CENSUS_COLUMNS = ColumnDefinitions.REQUIRED_CENSUS_COLUMNS
+REQUIRED_FUTURE_POPULATION_COLUMNS = ColumnDefinitions.REQUIRED_FUTURE_POPULATION_COLUMNS
+FilterConditions = ColumnDefinitions.FilterConditions
+SourceColumns = ColumnDefinitions.SourceColumns
 
 
 class DataMapper:
@@ -132,11 +133,16 @@ class DataMapper:
         # 必須カラムの存在確認
         DataMapper.validate_columns(df, REQUIRED_FUTURE_POPULATION_COLUMNS, "将来人口予測データ")
         
-        # 地域コードが文字列型であることを確認（数値型でも可）
+        # 地域コードを明示的に文字列型に変換（object型の文字列カラムを処理）
         if StandardColumns.REGION_CODE in df.columns:
-            # 文字列型または数値型であることを確認
-            if not (pd.api.types.is_string_dtype(df[StandardColumns.REGION_CODE]) or 
-                    pd.api.types.is_numeric_dtype(df[StandardColumns.REGION_CODE])):
+            # object型の場合は文字列に変換
+            if df[StandardColumns.REGION_CODE].dtype == 'object':
+                df[StandardColumns.REGION_CODE] = df[StandardColumns.REGION_CODE].astype(str)
+            # 数値型の場合は文字列に変換
+            elif pd.api.types.is_numeric_dtype(df[StandardColumns.REGION_CODE]):
+                df[StandardColumns.REGION_CODE] = df[StandardColumns.REGION_CODE].astype(str)
+            # 文字列型でない場合はエラー
+            elif not pd.api.types.is_string_dtype(df[StandardColumns.REGION_CODE]):
                 raise ValueError(
                     f"地域コードカラム '{StandardColumns.REGION_CODE}' の型が不正です。"
                     f"型: {df[StandardColumns.REGION_CODE].dtype}"

@@ -3,8 +3,11 @@ import pandas as pd
 import numpy as np
 from typing import Dict
 
-from ..config.settings import PATHS
-from ..config.column_definitions import StandardColumns
+from ..config.config import ApplicationSettings, ColumnDefinitions
+
+# 後方互換性のためのエイリアス
+PATHS = ApplicationSettings.PATHS
+StandardColumns = ColumnDefinitions.StandardColumns
 from ..infra.excel_reader import ExcelReader
 from ..infra.file_writer import FileWriter
 from ..infra.data_mapper import DataMapper

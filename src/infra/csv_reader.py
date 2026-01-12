@@ -4,7 +4,10 @@ import numpy as np
 import glob
 import os
 from typing import List, Optional
-from ..config.column_definitions import SourceColumns, FilterConditions
+from ..config.config import ColumnDefinitions
+
+SourceColumns = ColumnDefinitions.SourceColumns
+FilterConditions = ColumnDefinitions.FilterConditions
 
 
 class CsvReader:
@@ -94,7 +97,7 @@ class CsvReader:
         search_pattern = os.path.join(input_dir, "*.csv")
         file_list = glob.glob(search_pattern)
         if not file_list:
-            print(f"❌ ファイルが見つかりません: {input_dir}")
+            print(f"[ERROR] ファイルが見つかりません: {input_dir}")
             return None
 
         all_dfs = []
@@ -107,7 +110,7 @@ class CsvReader:
                 df.insert(4, '市区町村名', city_name)
                 all_dfs.append(df)
             except Exception as e:
-                print(f"⚠️ エラー発生 ({os.path.basename(file_path)}): {e}")
+                print(f"[WARNING] エラー発生 ({os.path.basename(file_path)}): {e}")
 
         if not all_dfs:
             return None
