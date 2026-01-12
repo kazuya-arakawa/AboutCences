@@ -4,6 +4,7 @@ import numpy as np
 import glob
 import os
 from typing import List, Optional
+from ..config.column_definitions import SourceColumns, FilterConditions
 
 
 class CsvReader:
@@ -34,13 +35,43 @@ class CsvReader:
         
         Returns:
             keyと2020年流入実績を含むデータフレーム
+            
+        Raises:
+            ValueError: 必須カラムが存在しない場合
         """
         df = pd.read_csv(path, encoding='cp932', skiprows=3)
         df.iloc[:, 12:] = df.iloc[:, 12:].apply(pd.to_numeric, errors='coerce')
-        df = df[df['男女'] == '総数'].copy()
-        df['key'] = df['市区町村コード'].astype(str) + df['町丁字コード'].astype(str)
-        target_cols = ['自市内他区から', '県内他市町村から', '他県から']
+        
+        # 必須カラムの存在確認
+        required_cols = [
+            SourceColumns.GENDER,
+            SourceColumns.CITY_CODE,
+            SourceColumns.TOWN_CODE,
+            SourceColumns.WITHIN_CITY,
+            SourceColumns.WITHIN_PREFECTURE,
+            SourceColumns.FROM_OTHER_PREFECTURE
+        ]
+        missing_cols = [col for col in required_cols if col not in df.columns]
+        if missing_cols:
+            raise ValueError(
+                f"町丁目実績データに必須カラムが不足しています: {missing_cols}\n"
+                f"利用可能なカラム: {list(df.columns)[:20]}"
+            )
+        
+        # フィルタリング
+        df = df[df[SourceColumns.GENDER] == FilterConditions.GENDER_TOTAL_JP].copy()
+        
+        # キー生成
+        df['key'] = df[SourceColumns.CITY_CODE].astype(str) + df[SourceColumns.TOWN_CODE].astype(str)
+        
+        # 流入実績の計算
+        target_cols = [
+            SourceColumns.WITHIN_CITY,
+            SourceColumns.WITHIN_PREFECTURE,
+            SourceColumns.FROM_OTHER_PREFECTURE
+        ]
         df['2020年流入実績'] = df[target_cols].sum(axis=1)
+        
         return df[['key', '2020年流入実績']]
 
     @staticmethod

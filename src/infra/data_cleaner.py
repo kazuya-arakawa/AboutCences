@@ -1,7 +1,8 @@
-"""データクリーニング処理のドメイン層"""
+"""データクリーニング処理のインフラストラクチャ層"""
 import pandas as pd
 import numpy as np
 from typing import List
+from ..config.column_definitions import SourceColumns, TownKeySettings
 
 
 class DataCleaner:
@@ -63,8 +64,24 @@ class DataCleaner:
         
         Returns:
             生成されたキー文字列
+            
+        Raises:
+            ValueError: 必須カラムが存在しない場合
         """
-        city_code = str(row['市区町村コード'])
-        town_code = str(int(float(row['町丁字コード']))) if pd.notna(row['町丁字コード']) else "0"
-        zfill_len = 4 if row['地域識別番号'] == 2 else 6
+        # 必須カラムの存在確認
+        required_cols = [SourceColumns.CITY_CODE, SourceColumns.TOWN_CODE, SourceColumns.REGION_ID]
+        missing_cols = [col for col in required_cols if col not in row.index]
+        if missing_cols:
+            raise ValueError(f"町丁目キー生成に必要なカラムが不足しています: {missing_cols}")
+        
+        city_code = str(row[SourceColumns.CITY_CODE])
+        town_code = str(int(float(row[SourceColumns.TOWN_CODE]))) if pd.notna(row[SourceColumns.TOWN_CODE]) else TownKeySettings.DEFAULT_TOWN_CODE
+        
+        # 地域識別番号によるzfill長さの決定
+        region_id = row.get(SourceColumns.REGION_ID, None)
+        if pd.notna(region_id) and region_id == 2:
+            zfill_len = TownKeySettings.REGION_ID_2_ZFILL
+        else:
+            zfill_len = TownKeySettings.REGION_ID_OTHER_ZFILL
+        
         return city_code + town_code.zfill(zfill_len)

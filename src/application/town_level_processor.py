@@ -5,10 +5,11 @@ import os
 from typing import Dict, Optional
 
 from ..config.settings import BASE_DIR, BASE_DIR_NKDX, DEFAULT_THRESHOLD_DIST, DEFAULT_REDISTRIBUTION_RATE, DEFAULT_WEIGHTS
+from ..config.column_definitions import SourceColumns
 from ..infra.csv_reader import CsvReader
 from ..infra.geojson_reader import GeoJsonReader
 from ..infra.file_writer import FileWriter
-from ..domain.data_cleaner import DataCleaner
+from ..infra.data_cleaner import DataCleaner
 from ..domain.calculators import FlowRateCalculator, RedistributionCalculator
 
 
@@ -79,7 +80,8 @@ class TownLevelProcessor:
         combined_df = self.data_cleaner.clean_multi_index_columns(combined_df)
 
         # フィルタリングとキー生成
-        combined_df = combined_df[combined_df['市区町村コード'].astype(str) != '総数'].copy()
+        if SourceColumns.CITY_CODE in combined_df.columns:
+            combined_df = combined_df[combined_df[SourceColumns.CITY_CODE].astype(str) != '総数'].copy()
         combined_df['KEY'] = combined_df.apply(self.data_cleaner.generate_town_key, axis=1)
 
         # 数値変換と差分計算
@@ -128,7 +130,8 @@ class TownLevelProcessor:
 
         # データマージ
         df_base = df_future_machi.merge(df_actual, left_on='KEY', right_on='key', how='left')
-        df_base = df_base.merge(df_city_pool, left_on='市区町村名', right_on='市区町村', how='left')
+        if SourceColumns.CITY_NAME in df_base.columns:
+            df_base = df_base.merge(df_city_pool, left_on=SourceColumns.CITY_NAME, right_on='市区町村', how='left')
 
         # 駅距離データ
         gdf_main, gdf_top10 = self.geojson_reader.load_station_distance_data(
@@ -154,7 +157,8 @@ class TownLevelProcessor:
                 weights['pop'] * df_merged['2020実績分配率'] +
                 weights[sfx] * df_merged[f'駅距離分配率_{sfx}']
             )
-            city_group_sum = weighted_score.groupby(df_merged['市区町村名']).transform('sum').replace(0, np.nan)
+            city_name_col = SourceColumns.CITY_NAME if SourceColumns.CITY_NAME in df_merged.columns else '市区町村名'
+            city_group_sum = weighted_score.groupby(df_merged[city_name_col]).transform('sum').replace(0, np.nan)
             df_merged[f'final_rate_{sfx}'] = (weighted_score / city_group_sum).fillna(0)
             df_merged[f'実駅_{sfx}_流入人口'] = df_merged['2040プール人口'] * df_merged[f'final_rate_{sfx}']
 
