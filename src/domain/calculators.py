@@ -5,6 +5,7 @@ from typing import Dict, List
 
 from ..config.config import ColumnDefinitions
 
+# エイリアス
 StandardColumns = ColumnDefinitions.StandardColumns
 
 
